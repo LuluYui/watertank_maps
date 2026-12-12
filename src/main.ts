@@ -424,7 +424,7 @@ async function loadDemo(): Promise<void> {
     return;
   }
   try {
-    const demo = await fetchJson<GeoJSON.FeatureCollection>('demo.json');
+    const demo = await fetchJson<GeoJSON.FeatureCollection>('demo_polygon.json');
     const areas = demo.features.filter(
       (feature): feature is AreaFeature =>
         feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon',
