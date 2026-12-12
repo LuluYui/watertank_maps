@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.log
+.DS_Store
+Thumbs.db
+
+# raw source data (large, third-party)
+3D_Pedestrian_Network_FGDB/
+Building_FGDB/
+*.zip
+*.gdb/
+
+# tooling / local
+.playwright-mcp/
+misc/
+
+# editor lock/backup files
+#*#
+*~

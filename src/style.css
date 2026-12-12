@@ -1,0 +1,239 @@
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    sans-serif;
+  overflow: hidden;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  background: #e5e7eb;
+}
+
+.data-notice {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: min(90vw, 560px);
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fdba74;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.data-notice[hidden] {
+  display: none;
+}
+
+.data-notice code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: rgb(0 0 0 / 6%);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.feature-popup {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.feature-popup h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.feature-popup dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0;
+}
+
+.feature-popup dt {
+  color: #64748b;
+}
+
+.feature-popup dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.side-panel {
+  position: fixed;
+  bottom: 28px;
+  right: 12px;
+  z-index: 900;
+  width: 260px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 20%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.side-panel h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.side-panel .hint {
+  margin: 0 0 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.side-panel fieldset {
+  margin: 0 0 10px;
+  padding: 6px 10px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+.side-panel legend {
+  padding: 0 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.side-panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.side-panel input {
+  width: 70px;
+  padding: 2px 4px;
+  font: inherit;
+}
+
+.side-panel h3 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.side-panel .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.side-panel .actions button {
+  flex: 1 1 auto;
+  padding: 3px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.side-panel .totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.side-panel .totals dt {
+  color: #475569;
+}
+
+.side-panel .totals dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.side-panel .totals .flagged {
+  color: #7c3aed;
+}
+
+.tank-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tank-marker--good {
+  background: #16a34a;
+}
+
+.tank-marker--fair {
+  background: #d97706;
+}
+
+.tank-marker--poor {
+  background: #dc2626;
+}
+
+.tank-marker--pending {
+  background: #64748b;
+}
+
+.tank-popup {
+  min-width: 200px;
+}
+
+.tank-popup label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tank-popup input {
+  width: 80px;
+  padding: 2px 4px;
+  font: inherit;
+}
+
+.tank-warnings {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: #b45309;
+}
+
+/* Only the outline catches the pointer, so buildings under the polygon stay clickable. */
+.leaflet-pane.leaflet-affectedArea-pane > svg path.leaflet-interactive {
+  pointer-events: stroke;
+}
+
+/* Drag and removal modes need the polygon interior as well. */
+.pm-drag-mode .leaflet-pane.leaflet-affectedArea-pane > svg path.leaflet-interactive,
+.pm-removal-mode .leaflet-pane.leaflet-affectedArea-pane > svg path.leaflet-interactive {
+  pointer-events: visiblePainted;
+}

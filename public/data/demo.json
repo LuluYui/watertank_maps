@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [114.1713298, 22.3634349],
+            [114.1720559, 22.3629184],
+            [114.1728006, 22.3631853],
+            [114.1734336, 22.3635296],
+            [114.1754722, 22.3657851],
+            [114.1758632, 22.3661897],
+            [114.1764869, 22.3664135],
+            [114.1760493, 22.3672915],
+            [114.1757328, 22.3671796],
+            [114.1744855, 22.3675412],
+            [114.1739456, 22.3664307],
+            [114.1713298, 22.3634349]
+          ]
+        ]
+      }
+    },
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [114.1718093, 22.3633899] } },
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [114.1740014, 22.3645227] } },
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [114.1731019, 22.3645227] } },
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [114.1742907, 22.3656053] } },
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [114.1755698, 22.3666251] } }
+  ]
+}
