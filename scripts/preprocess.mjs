@@ -12,6 +12,7 @@ const execFileAsync = promisify(execFile);
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT_DIR = path.join(PROJECT_ROOT, 'public', 'data');
+const SOURCE_DIR = path.join(PROJECT_ROOT, 'data');
 
 const CENTER = Object.freeze({ lat: 22.3649590, lng: 114.1736230 });
 const RADIUS_M = 1000;
@@ -66,7 +67,7 @@ function printHelp() {
   console.log(`Usage: node scripts/preprocess.mjs
 
 Regenerates browser-ready WGS84 GeoJSON datasets in public/data/ from the local
-FileGDB ZIP archives (read via GDAL /vsizip/) and OpenStreetMap (Overpass API).
+FileGDB ZIP archives in data/ (read via GDAL /vsizip/) and OpenStreetMap (Overpass API).
 
 Environment variables:
   OGR2OGR_PATH   Full path to the ogr2ogr executable (overrides PATH and QGIS).
@@ -426,7 +427,7 @@ function assertWgs84CoordsNearTarget(features, label) {
 }
 
 async function processBuildings({ ogr2ogr, workDir, outputDir, circle2326Path, spat }) {
-  const archivePath = path.join(PROJECT_ROOT, 'Building_FGDB.zip');
+  const archivePath = path.join(SOURCE_DIR, 'Building_FGDB.zip');
   if (!(await pathExists(archivePath))) {
     throw new Error(`Missing source archive: ${archivePath}`);
   }
@@ -467,7 +468,7 @@ async function processBuildings({ ogr2ogr, workDir, outputDir, circle2326Path, s
 }
 
 async function processPedestrianRoutes({ ogr2ogr, workDir, outputDir, circle2326Path, spat }) {
-  const archivePath = path.join(PROJECT_ROOT, '3D_Pedestrian_Network_FGDB.zip');
+  const archivePath = path.join(SOURCE_DIR, '3D_Pedestrian_Network_FGDB.zip');
   if (!(await pathExists(archivePath))) {
     throw new Error(`Missing source archive: ${archivePath}`);
   }
@@ -697,7 +698,7 @@ async function main() {
       workDir,
     );
 
-    console.log('Clipping active building footprints from Building_FGDB.zip...');
+    console.log('Clipping active building footprints from data/Building_FGDB.zip...');
     const buildingCount = await processBuildings({
       ogr2ogr,
       workDir,
@@ -707,7 +708,7 @@ async function main() {
     });
     console.log(`  buildings.geojson: ${buildingCount} features`);
 
-    console.log('Clipping enabled pedestrian routes from 3D_Pedestrian_Network_FGDB.zip...');
+    console.log('Clipping enabled pedestrian routes from data/3D_Pedestrian_Network_FGDB.zip...');
     const routeCount = await processPedestrianRoutes({
       ogr2ogr,
       workDir,
@@ -735,7 +736,7 @@ async function main() {
       sources: {
         buildings: {
           name: 'Hong Kong Lands Department Building FGDB',
-          archive: 'Building_FGDB.zip',
+          archive: 'data/Building_FGDB.zip',
           dataset: 'Building_Outline.gdb',
           layer: 'Building',
           filter: "Status = 'Active'",
@@ -743,7 +744,7 @@ async function main() {
         },
         pedestrianRoutes: {
           name: 'Hong Kong Lands Department 3D Pedestrian Network FGDB',
-          archive: '3D_Pedestrian_Network_FGDB.zip',
+          archive: 'data/3D_Pedestrian_Network_FGDB.zip',
           dataset: '3DPN_P2.gdb',
           layer: 'PedestrianRoute',
           filter: 'Enabled = 1',
