@@ -10,13 +10,13 @@ A static web app for planning the deployment of emergency water tanks during a w
   - Population = storeys x flats per storey x persons per flat.
   - Daily demand (L) = population x litres per person per day.
   - Defaults: 8 flats per storey, 3 persons per flat, 10 L per person per day. All are editable in the side panel.
-- **Tank markers.** Place tanks with the marker tool. Default capacity is 1,000 L and can be changed in the tank popup. Each tank gets a suitability score from 0 to 100:
+- **Tank markers.** Place tanks with the marker tool, which shows a water-drop preview while placing. Default capacity is 1,000 L and can be changed in the tank popup. Placed markers show a compact capacity label (for example, `1k` for 1,000 L), and the popup stats list the exact capacity. Each tank gets a suitability score from 0 to 100 (included in `tanks.csv`):
   - Access, 0 to 40: based on the straight-line distance to the nearest drivable OpenStreetMap road. Full marks at 30 m or less, 0 at 100 m or more, linear in between. Drivable means `motorway`, `trunk`, `primary`, `secondary`, `tertiary` (and their `_link` variants), `unclassified`, `residential`, `service`, or `living_street`, excluding ways tagged `access=no` or `access=private`.
-  - Demand, 0 to 60: the affected population within 100 m of the tank, compared with the number of people one fill serves (capacity / litres per person per day), capped at 100%.
+  - Demand, 0 to 60: the affected population within the global service range (default 100 m, editable as **Service range (m)** in the side panel) of the tank, compared with the number of people one fill serves (capacity / litres per person per day), capped at 100%.
   - A tank inside a building footprint scores 0 and is excluded from coverage and capacity.
-  - Markers are coloured by score: good at 70 or more, fair at 40 to 69, poor below 40 or inside a building. Warnings are listed in the tank popup.
+  - Markers are coloured by score: good at 70 or more, fair at 40 to 69, poor below 40 or inside a building (grey while scoring is pending). Warnings are listed in the tank popup.
 - **Dashboard.** The side panel shows affected buildings, flagged buildings, population, daily demand, tank counts, and suitable capacity. Coverage:
-  - Each affected tower is assigned to the nearest suitable tank within 100 m, so no one is counted twice.
+  - Each affected tower is assigned to the nearest suitable tank within the service range, so no one is counted twice.
   - Coverage is the share of affected population assigned to a tank.
   - Refills per day: each tank's assigned demand divided by its capacity, rounded up, then summed.
   - Wagon trips per day: covered demand divided by wagon capacity (default 9,000 L, editable), rounded up.
@@ -25,7 +25,7 @@ A static web app for planning the deployment of emergency water tanks during a w
 - **Export.** Three downloads from the side panel:
   - `plan.geojson`: affected areas and tanks, with the parameters and summary figures in a top-level `metadata` object.
   - `affected-buildings.csv`: one row per affected building (ID, names, storeys and their source, population, demand, covered, assigned tank). The panel button is labelled `buildings.csv`; the downloaded file is `affected-buildings.csv`.
-  - `tanks.csv`: one row per tank (position, capacity, score, served and assigned population, road distance, refills per day, warnings).
+  - `tanks.csv`: one row per tank (position, capacity, score, served and assigned population, road distance, refills per day, warnings). The served-population column header includes the service range (for example, `ServedPopulation100m` at the default range).
   - Both CSV files start with a UTF-8 BOM so Excel displays Chinese building names correctly.
 
 The map also shows building footprints, 3D pedestrian network routes, and OSM roads as toggleable layers. Pedestrian routes are for display only and are not used in any calculation.

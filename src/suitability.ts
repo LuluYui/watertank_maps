@@ -24,14 +24,13 @@ export interface Suitability {
   insideBuilding: boolean;
   /** Straight-line distance to the nearest drivable road; Infinity when there is none. */
   roadDistanceM: number;
-  /** Population of affected towers within {@link SERVICE_RADIUS_M}. */
+  /** Population of affected towers within the configured service range. */
   servedPopulation: number;
   warnings: string[];
 }
 
 export type SuitabilityBand = 'good' | 'fair' | 'poor';
 
-export const SERVICE_RADIUS_M = 100;
 const ROAD_FULL_ACCESS_M = 30;
 const ROAD_NO_ACCESS_M = 100;
 const ACCESS_MAX = 40;
@@ -117,7 +116,7 @@ export function scoreTank(
   towers: Tower[],
   demand: DemandResult,
   data: ScoringData,
-  params: Pick<DemandParams, 'litresPerPersonPerDay'>,
+  params: Pick<DemandParams, 'litresPerPersonPerDay' | 'serviceRadiusM'>,
 ): Suitability {
   const point: GeoJSON.Feature<GeoJSON.Point> = {
     type: 'Feature',
@@ -131,7 +130,7 @@ export function scoreTank(
   let servedPopulation = 0;
   for (const tower of towers) {
     const affected = demand.byId.get(tower.id);
-    if (affected && distance(point, tower.point, { units: 'meters' }) <= SERVICE_RADIUS_M) {
+    if (affected && distance(point, tower.point, { units: 'meters' }) <= params.serviceRadiusM) {
       servedPopulation += affected.population;
     }
   }
@@ -145,7 +144,7 @@ export function scoreTank(
         : 'No drivable road found',
     );
   }
-  if (servedPopulation === 0) warnings.push(`No affected population within ${SERVICE_RADIUS_M} m`);
+  if (servedPopulation === 0) warnings.push(`No affected population within ${params.serviceRadiusM} m`);
 
   const score = insideBuilding
     ? 0

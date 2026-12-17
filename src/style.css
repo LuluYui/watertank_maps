@@ -174,6 +174,10 @@ body {
   color: #7c3aed;
 }
 
+.leaflet-marker-icon.tank-preview-marker {
+  pointer-events: none;
+}
+
 .tank-marker {
   display: flex;
   align-items: center;
@@ -183,8 +187,9 @@ body {
   border-radius: 50%;
   box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1;
 }
 
 .tank-marker--good {
@@ -205,6 +210,11 @@ body {
 
 .tank-popup {
   min-width: 200px;
+}
+
+.tank-pending {
+  margin-top: 4px;
+  color: #64748b;
 }
 
 .tank-popup label {

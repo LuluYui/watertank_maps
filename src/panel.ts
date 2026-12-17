@@ -35,6 +35,7 @@ const PARAM_FIELDS: Array<{ key: keyof DemandParams; label: string; positive?: b
   { key: 'personsPerFlat', label: 'Persons per flat' },
   { key: 'litresPerPersonPerDay', label: 'Litres / person / day' },
   { key: 'wagonCapacityL', label: 'Wagon capacity (L)', positive: true },
+  { key: 'serviceRadiusM', label: 'Service range (m)', positive: true },
 ];
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
@@ -69,7 +70,7 @@ export function createPanel(params: DemandParams, handlers: PanelHandlers): Pane
       <dt class="flagged">Unsuitable (inside building)</dt><dd data-stat="unsuitableCount">0</dd>
       <dt>Suitable capacity (L)</dt><dd data-stat="capacityLitres">0</dd>
     </dl>
-    <h3>Coverage (within 100 m of a suitable tank)</h3>
+    <h3 data-stat="coverageHeading">Coverage (within ${params.serviceRadiusM} m of a suitable tank)</h3>
     <dl class="totals">
       <dt>Population covered</dt><dd data-stat="coveragePercent">0%</dd>
       <dt>Covered population</dt><dd data-stat="coveredPopulation">0</dd>
@@ -123,6 +124,7 @@ export function createPanel(params: DemandParams, handlers: PanelHandlers): Pane
       setStat('uncoveredPopulation', number.format(assignment.uncoveredPopulation));
       setStat('totalRefillsPerDay', number.format(assignment.totalRefillsPerDay));
       setStat('wagonTripsPerDay', number.format(assignment.wagonTripsPerDay));
+      setStat('coverageHeading', `Coverage (within ${params.serviceRadiusM} m of a suitable tank)`);
     },
     syncParams() {
       for (const input of inputs) input.value = String(params[input.dataset.param as keyof DemandParams]);

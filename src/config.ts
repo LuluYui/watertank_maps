@@ -6,6 +6,7 @@ export const INITIAL_ZOOM = 17;
 export const METRES_PER_STOREY = 3;
 
 export const DEFAULT_TANK_CAPACITY_L = 1000;
+export const DEFAULT_SERVICE_RADIUS_M = 100;
 
 export interface DemandParams {
   flatsPerStorey: number;
@@ -13,6 +14,8 @@ export interface DemandParams {
   litresPerPersonPerDay: number;
   /** Capacity of one water-wagon trip; must be positive. */
   wagonCapacityL: number;
+  /** Straight-line range around each tank for population service and assignment; must be positive. */
+  serviceRadiusM: number;
 }
 
 export const DEFAULT_DEMAND_PARAMS: DemandParams = {
@@ -20,4 +23,5 @@ export const DEFAULT_DEMAND_PARAMS: DemandParams = {
   personsPerFlat: 3,
   litresPerPersonPerDay: 10,
   wagonCapacityL: 9000,
+  serviceRadiusM: DEFAULT_SERVICE_RADIUS_M,
 };

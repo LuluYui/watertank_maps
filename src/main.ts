@@ -23,7 +23,6 @@ import {
 import { createPanel, type ExportKind } from './panel';
 import { loadPlan, savePlan } from './storage';
 import {
-  SERVICE_RADIUS_M,
   prepareScoringData,
   scoreTank,
   suitabilityBand,
@@ -136,6 +135,7 @@ const FLAGGED_STYLE: L.PathOptions = {
 };
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const capacityFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 // --- Affected areas: Geoman drawing and demand recompute ---
 
@@ -159,12 +159,22 @@ map.pm.addControls({
 });
 const AREA_PATH_STYLE: L.PathOptions = { color: '#0369a1', weight: 3, fillColor: '#38bdf8', fillOpacity: 0.12 };
 
+/** Self-contained water-drop preview for Geoman's marker tool, avoiding Leaflet's missing default PNG. */
+const tankPreviewIcon = L.divIcon({
+  className: 'tank-preview-marker',
+  html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#2563eb" stroke="#ffffff" stroke-width="1.5" d="M12 2C8 7 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-3-7-7-12z"/></svg>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 22],
+  tooltipAnchor: [0, 0],
+});
+
 map.pm.setGlobalOptions({
   snappable: false,
   // Markers otherwise stay in draw mode, so clicking a tank to open its popup would place another one.
   continueDrawing: false,
   panes: { layerPane: 'affectedArea' },
   pathOptions: AREA_PATH_STYLE,
+  markerStyle: { icon: tankPreviewIcon },
 });
 
 const demandParams: DemandParams = { ...DEFAULT_DEMAND_PARAMS };
@@ -172,7 +182,13 @@ const areaLayers = new Set<L.Polygon>();
 let towers: Tower[] = [];
 let buildingPaths = new Map<number, L.Path>();
 let demand: DemandResult = computeDemand([], [], demandParams);
-let assignment: AssignmentResult = computeAssignment([], demand, [], demandParams.wagonCapacityL);
+let assignment: AssignmentResult = computeAssignment(
+  [],
+  demand,
+  [],
+  demandParams.wagonCapacityL,
+  demandParams.serviceRadiusM,
+);
 /** While true, recompute/rescore are no-ops so bulk changes (restore, demo, reset) recompute and save once. */
 let suspended = false;
 
@@ -223,30 +239,46 @@ const tankEntries: TankEntry[] = [];
 let nextTankId = 1;
 let scoringData: ScoringData | undefined;
 
-function tankIcon(result: Suitability | undefined): L.DivIcon {
+function compactUnit(value: number): number {
+  return value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
+}
+
+/** Short capacity label for the marker badge, e.g. 500 → "500", 1000 → "1k", 1500 → "1.5k". */
+function formatCompactCapacity(litres: number): string {
+  if (litres >= 1_000_000) return `${compactUnit(litres / 1_000_000)}M`;
+  if (litres >= 1000) return `${compactUnit(litres / 1000)}k`;
+  return `${Math.round(litres)}`;
+}
+
+function tankIcon(capacityLitres: number | undefined, result: Suitability | undefined): L.DivIcon {
   const band = result ? suitabilityBand(result) : 'pending';
+  const capacity =
+    capacityLitres !== undefined && Number.isFinite(capacityLitres) && capacityLitres > 0
+      ? capacityLitres
+      : DEFAULT_TANK_CAPACITY_L;
   return L.divIcon({
     className: `tank-marker tank-marker--${band}`,
-    html: `<span>${result ? result.score : '…'}</span>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -14],
+    html: `<span>${formatCompactCapacity(capacity)}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -15],
   });
 }
 
 function renderTankStats(entry: TankEntry): void {
   const { result, stats } = entry;
   if (!stats) return;
+  const capacity = `${capacityFormat.format(entry.tank.capacityLitres)} L`;
   if (!result) {
-    stats.textContent = 'Scoring once map data has loaded…';
+    stats.innerHTML = `<dl><dt>Capacity</dt><dd>${escapeHtml(capacity)}</dd></dl><div class="tank-pending">Scoring once map data has loaded…</div>`;
     return;
   }
   const assigned = assignment.byTank.get(entry.tank.id);
   const road = Number.isFinite(result.roadDistanceM) ? `${numberFormat.format(result.roadDistanceM)} m` : 'none found';
   stats.innerHTML = `
     <dl>
-      <dt>Suitability</dt><dd>${result.score} / 100</dd>
-      <dt>Population served (${SERVICE_RADIUS_M} m)</dt><dd>${numberFormat.format(result.servedPopulation)}</dd>
+      <dt>Capacity</dt><dd>${escapeHtml(capacity)}</dd>
+      <dt>Population served (${demandParams.serviceRadiusM} m)</dt><dd>${numberFormat.format(result.servedPopulation)}</dd>
       <dt>Nearest drivable road</dt><dd>${escapeHtml(road)}</dd>
       ${
         assigned
@@ -285,8 +317,9 @@ function buildTankPopup(entry: TankEntry): HTMLElement {
 function rescoreTanks(): void {
   if (suspended) return;
   for (const entry of tankEntries) {
+    entry.serviceCircle.setRadius(demandParams.serviceRadiusM);
     entry.result = scoringData && scoreTank(entry.tank, towers, demand, scoringData, demandParams);
-    entry.marker.setIcon(tankIcon(entry.result));
+    entry.marker.setIcon(tankIcon(entry.tank.capacityLitres, entry.result));
   }
 
   const suitable = tankEntries.filter(({ result }) => result && !result.insideBuilding);
@@ -295,6 +328,7 @@ function rescoreTanks(): void {
     demand,
     suitable.map(({ tank }) => tank),
     demandParams.wagonCapacityL,
+    demandParams.serviceRadiusM,
   );
   for (const entry of tankEntries) renderTankStats(entry);
 
@@ -337,7 +371,7 @@ function registerTankMarker(
     tank: { id: tankId, lat, lng, capacityLitres: capacity },
     marker,
     serviceCircle: L.circle([lat, lng], {
-      radius: SERVICE_RADIUS_M,
+      radius: demandParams.serviceRadiusM,
       color: '#0f766e',
       weight: 1.5,
       fillColor: '#14b8a6',
@@ -403,7 +437,10 @@ function applyPlan(plan: PlanInput): void {
       registerAreaLayer(layer.addTo(map) as L.Polygon);
     }
     for (const { id, lat, lng, capacityLitres } of plan.tanks) {
-      registerTankMarker(L.marker([lat, lng]).addTo(map), { id, capacityLitres });
+      registerTankMarker(L.marker([lat, lng], { icon: tankIcon(capacityLitres, undefined) }).addTo(map), {
+        id,
+        capacityLitres,
+      });
     }
   } finally {
     suspended = false;

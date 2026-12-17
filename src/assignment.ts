@@ -1,6 +1,6 @@
 import { distance } from '@turf/turf';
 import type { DemandResult, Tower } from './demand';
-import { SERVICE_RADIUS_M, type Tank } from './suitability';
+import type { Tank } from './suitability';
 
 export interface TankAssignment {
   population: number;
@@ -26,7 +26,7 @@ export interface AssignmentResult {
 }
 
 /**
- * Assigns each affected tower to its nearest suitable tank within {@link SERVICE_RADIUS_M} (ties go to the
+ * Assigns each affected tower to its nearest suitable tank within `serviceRadiusM` (ties go to the
  * earlier tank), so no population is counted twice. `suitableTanks` must already exclude unsuitable tanks.
  */
 export function computeAssignment(
@@ -34,6 +34,7 @@ export function computeAssignment(
   demand: DemandResult,
   suitableTanks: Tank[],
   wagonCapacityL: number,
+  serviceRadiusM: number,
 ): AssignmentResult {
   const tankPoints = suitableTanks.map((tank): [Tank, GeoJSON.Feature<GeoJSON.Point>] => [
     tank,
@@ -54,7 +55,7 @@ export function computeAssignment(
     let nearestM = Infinity;
     for (const [tank, point] of tankPoints) {
       const metres = distance(point, tower.point, { units: 'meters' });
-      if (metres <= SERVICE_RADIUS_M && metres < nearestM) {
+      if (metres <= serviceRadiusM && metres < nearestM) {
         nearest = tank;
         nearestM = metres;
       }

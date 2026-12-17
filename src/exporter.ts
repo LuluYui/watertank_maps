@@ -119,7 +119,7 @@ export function buildTanksCsv(input: ExportInput): string {
       'Lng',
       'CapacityLitres',
       'Score',
-      'ServedPopulation100m',
+      `ServedPopulation${input.params.serviceRadiusM}m`,
       'RoadDistanceM',
       'AssignedPopulation',
       'AssignedDemandLitresPerDay',

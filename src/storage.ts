@@ -27,7 +27,9 @@ function isArea(value: unknown): value is AreaFeature {
   return false;
 }
 
-function isParams(value: unknown): value is DemandParams {
+type StoredParams = Omit<DemandParams, 'serviceRadiusM'> & { serviceRadiusM?: number };
+
+function isParams(value: unknown): value is StoredParams {
   const params = value as Record<keyof DemandParams, unknown> | null;
   return (
     !!params &&
@@ -38,7 +40,10 @@ function isParams(value: unknown): value is DemandParams {
     isNumber(params.litresPerPersonPerDay) &&
     params.litresPerPersonPerDay >= 0 &&
     isNumber(params.wagonCapacityL) &&
-    params.wagonCapacityL > 0
+    params.wagonCapacityL > 0 &&
+    // Version-1 plans saved before the service range was editable omit it; default those to 100 m.
+    (params.serviceRadiusM === undefined ||
+      (isNumber(params.serviceRadiusM) && params.serviceRadiusM > 0))
   );
 }
 
@@ -68,7 +73,14 @@ export function loadPlan(): StoredPlan | undefined {
       Array.isArray(data.tanks) &&
       data.tanks.every(isTank)
     ) {
-      return { params: data.params, areas: data.areas, tanks: data.tanks };
+      return {
+        params: {
+          ...data.params,
+          serviceRadiusM: data.params.serviceRadiusM ?? DEFAULT_DEMAND_PARAMS.serviceRadiusM,
+        },
+        areas: data.areas,
+        tanks: data.tanks,
+      };
     }
   } catch {
     // Unreadable storage or invalid JSON: fall through and discard it.
